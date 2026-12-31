@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Automate Work — 30-day pilot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafaf7;color:#14211f;font:16px/1.55 system-ui,sans-serif;--ink:#713b28;--tint:#ffecdc}
+main{width:min(1100px,90%);margin:auto}nav,footer{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid #d8dedb}nav b{letter-spacing:-.05em;font-size:23px}a{color:var(--ink);font-weight:650;overflow-wrap:anywhere}
+section{display:grid;grid-template-columns:1.15fr 1fr;gap:6vw;align-items:start;padding:6vh 0}article{min-width:0}small{color:var(--ink);font-size:12px;letter-spacing:.115em;font-weight:750;text-transform:uppercase}h1{font-size:clamp(39px,5.35vw,72px);line-height:1.025;letter-spacing:-.062em;margin:20px 0}p{color:#465650}article>p{font-size:18px}aside{background:var(--tint);border-radius:22px;padding:24px;margin:28px 0}aside h3{margin:10px 0;font-size:21px;letter-spacing:-.03em}summary{cursor:pointer;color:var(--ink);font-weight:700}form{background:white;box-shadow:0 16px 55px #172b2610;border:1px solid #dde3de;border-radius:24px;padding:clamp(18px,3vw,34px);min-width:0}
+h2{font-size:24px;letter-spacing:-.04em;margin:12px 0}strong{font-size:36px;letter-spacing:-.04em}label{display:block;font-weight:600;font-size:14px;margin:13px 0 5px}input,textarea,button{display:block;color:inherit;background:white;border:1px solid #bac9c3;border-radius:9px;padding:11px;font:inherit;width:100%}textarea{resize:vertical}button{background:var(--ink);color:white;border:0;cursor:pointer;font-weight:700;margin-top:16px}button:hover{filter:brightness(1.15)}.note{font-size:14px;margin:10px 0}ol{padding-left:21px}li{padding:4px 0}li::marker{color:var(--ink);font-weight:bold}footer{border-top:1px solid #d8dedb;border-bottom:none;font-size:14px}#copy{background:var(--tint);color:var(--ink)}@media(max-width:760px){section{grid-template-columns:1fr;gap:16px;padding:26px 0}nav{padding:14px 0}article>p{font-size:16px}} 
+</style></head><body><main>
+<nav><b>Automate Work</b><a href="/">Open app ↗</a></nav>
+<section><article><small>Web agencies</small><h1>Quote a project with room for profit.</h1><p>Turn site observations into a proposal. Estimate delivery hours and expenses privately before sharing the project fee with your client.</p>
+<aside><small>Worked example</small><h3>Website rebuild · 30% target gross margin</h3><p>20 hours at ₹700 plus ₹3,500 in expenses gives a delivery cost of ₹17,500.</p><details><summary>See the result</summary><p>Suggested client fee ₹25,000 · Estimated gross profit ₹7,500</p></details></aside>
+<h2>What we’ll do together</h2><ol><li>Review a sample website</li><li>Set hours, costs and target margin</li><li>Prepare and review a client proposal</li></ol></article>
+<form id="plan"><small>30-day pilot · One workspace</small><div><strong>₹4,900</strong> / pilot</div>
+<p class="note">Up to 3 team members · 5 proposal walkthroughs<br>Includes setup and one review call. No automatic renewal.</p>
+<label for="company">Organisation</label><input id="company" autocomplete="organization" required maxlength="90" pattern=".*\S.*">
+<label for="email">Reply email</label><input id="email" autocomplete="email" type="email" required maxlength="140">
+<label for="size">Number of team members</label><input id="size" type="number" min="1" max="9999" required value="3">
+<label for="goal">What would you like to test?</label><textarea id="goal" rows="2" maxlength="260" placeholder="Describe the workflow without personal or confidential data."></textarea>
+<p id="price" class="note" role="status"></p><button type="submit">Draft email enquiry →</button>
+<p class="note">Review and send the email in your mail app. We’ll confirm scope, taxes and any extra usage costs before issuing a manual invoice. No charge today.</p>
+<details id="fallback"><summary>No email app?</summary><p class="note">Send your brief to <a href="mailto:shivanshushukla2022@gmail.com">shivanshushukla2022@gmail.com</a>.</p><button id="copy" type="button">Copy enquiry</button><textarea aria-label="Enquiry text" id="preview" hidden readonly rows="6"></textarea></details>
+</form></section><footer><span>Questions about the pilot?</span><a href="mailto:shivanshushukla2022@gmail.com">shivanshushukla2022@gmail.com</a></footer></main>
+<script>
+const field=id=>document.getElementById(id), form=field('plan'), size=field('size');
+function update(){
+  const custom=Number(size.value)>3;
+  field('price').textContent=custom?'Larger group · Request a custom quote':'Pilot fee ₹4,900 before applicable taxes';
+  return ['Automate Work · '+field('price').textContent, 'Organisation: '+field('company').value.trim(), 'Email: '+field('email').value, 'Number of team members: '+size.value,'Goal: '+field('goal').value.trim()].join('\n')
+}
+form.addEventListener('input',()=>{field('preview').hidden=true;field('copy').textContent='Copy enquiry';update()});update();
+form.onsubmit=e=>{e.preventDefault();field('fallback').open=true;location.href='mailto:shivanshushukla2022@gmail.com?subject='+encodeURIComponent('Automate Work pilot enquiry')+'&body='+encodeURIComponent(update())};
+field('copy').onclick=async()=>{if(!form.reportValidity())return;const text=update();try{await navigator.clipboard.writeText(text);field('copy').textContent='Copied'}catch{field('preview').value=text;field('preview').hidden=false;field('preview').select()}};
+</script></body></html>

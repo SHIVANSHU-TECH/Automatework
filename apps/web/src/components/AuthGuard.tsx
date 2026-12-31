@@ -9,10 +9,11 @@ const PUBLIC_PATHS = ['/', '/login'];
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router   = useRouter();
   const pathname = usePathname();
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState('');
+  const pub = PUBLIC_PATHS.includes(pathname) ||
+    /^\/proposals\/[a-zA-Z0-9_-]+\/?$/.test(pathname);
 
   useEffect(() => {
-    const pub = PUBLIC_PATHS.includes(pathname);
     const auth = isAuthenticated();
 
     if (!pub && !auth) {
@@ -21,11 +22,11 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       // Redirect authed users away from login → dashboard
       router.replace('/dashboard');
     } else {
-      setReady(true);
+      setReady(pathname);
     }
-  }, [pathname, router]);
+  }, [pathname, router, pub]);
 
-  if (!ready && !PUBLIC_PATHS.includes(pathname)) {
+  if (ready !== pathname && !pub) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-100">
         <div className="flex flex-col items-center gap-3 text-slate-400">

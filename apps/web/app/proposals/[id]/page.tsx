@@ -193,15 +193,32 @@ export default function ProposalDetailPage() {
       setTerms(p.terms ?? '');
     };
 
-    fetchJson<{ proposal: Proposal }>(`/api/proposals/${id}`)
-      .then(({ proposal: p }) => { setIsOwner(true); applyProposal(p); })
-      .catch(() => {
-        // Not the owner — try the public shared snapshot (created when owner shared the link)
-        return fetchJson<{ proposal: Proposal }>(`/api/proposals/shared/${id}`)
-          .then(({ proposal: p }) => { setIsOwner(false); applyProposal(p); })
-          .catch((err) => { if (!cancelled) setError((err as Error).message); });
-      })
-      .finally(() => { if (!cancelled) setLoading(false); });
+    setLoading(true);
+    setProposal(null);
+    setError(null);
+    setIsOwner(false);
+    setShareUrl(null);
+    const load = async () => {
+      const key = encodeURIComponent(id);
+      if (getToken()) {
+        try {
+          const { proposal } = await fetchJson<{ proposal: Proposal }>(
+            `/api/proposals/${key}`, undefined, false
+          );
+          if (!cancelled) { setIsOwner(true); applyProposal(proposal); }
+          return;
+        } catch {
+          // A recipient may have a different account or an expired session.
+        }
+      }
+      const { proposal } = await fetchJson<{ proposal: Proposal }>(
+        `/api/proposals/shared/${key}`, undefined, false
+      );
+      applyProposal(proposal);
+    };
+    load().catch(() => {
+      if (!cancelled) setError('Proposal unavailable. Check your link or sign in as the owner.');
+    }).finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
   }, [id]);
@@ -290,7 +307,6 @@ export default function ProposalDetailPage() {
         method: 'POST',
         body: JSON.stringify({
           originalUrl: longUrl,
-          alias: `proposal-${id.slice(0, 6)}`,
           proposalId: id,
         }),
       });
@@ -407,7 +423,7 @@ export default function ProposalDetailPage() {
             )}
 
             {/* Click-toggled export dropdown — no hover gap issue */}
-            <div ref={dropRef} className="relative">
+            {isOwner && <div ref={dropRef} className="relative">
               <button
                 onClick={() => setExportOpen((v) => !v)}
                 disabled={!!exporting}
@@ -445,7 +461,7 @@ export default function ProposalDetailPage() {
                   ))}
                 </div>
               )}
-            </div>
+            </div>}
 
             {isOwner && (
               <button onClick={handleSave} disabled={saving} className="btn-primary text-xs px-4 py-2 inline-flex items-center gap-1.5">

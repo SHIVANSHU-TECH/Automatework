@@ -62,7 +62,15 @@ urlShortenerRouter.post('/', requireAuth, async (req: AuthRequest, res) => {
     }
 
     const shortId   = uuidv4();
-    const shortCode = generateShortCode(alias);
+    const shortCode = proposalId ? uuidv4() : generateShortCode(alias);
+    if (proposalId) {
+      if (!/^[a-zA-Z0-9_-]+$/.test(proposalId) || password || expiresAt) {
+        return res.status(400).json({ message: 'Proposal links require a valid ID and are public to anyone with the link.' });
+      }
+      const proposal = await dbGet<Proposal>(paths.proposal(req.userId!, proposalId));
+      if (!proposal) return res.status(404).json({ message: 'Save the proposal before sharing.' });
+      await dbSet(`shared_proposals/${proposalId}`, proposal);
+    }
     // Use the web app domain for short URLs so they look like your-app.vercel.app/s/xxx
     const appUrl  = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? 'https://automatework-web.vercel.app';
     const shortUrl  = `${appUrl}/s/${shortCode}`;
@@ -88,17 +96,6 @@ urlShortenerRouter.post('/', requireAuth, async (req: AuthRequest, res) => {
     await dbSet(`user_data/${req.userId}/short_urls/${shortId}`, entry);
     // Also index by shortCode for redirect lookup
     await dbSet(`short_codes/${shortCode}`, { shortId, userId: req.userId, originalUrl: entry.originalUrl, password: entry.password, expiresAt: entry.expiresAt });
-
-    // Mirror proposal to shared_proposals so any viewer can read it via /api/proposals/shared/:id
-    if (proposalId) {
-      dbGet<Proposal>(paths.proposal(req.userId!, proposalId))
-        .then((proposal) => {
-          if (proposal) {
-            dbSet(`shared_proposals/${proposalId}`, proposal).catch(() => {});
-          }
-        })
-        .catch(() => {});
-    }
 
     res.status(201).json({
       shortUrl: {

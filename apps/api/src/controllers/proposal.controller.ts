@@ -18,7 +18,14 @@ proposalRouter.get('/shared/:id', async (req, res) => {
     const id = paramId(req.params.id);
     const proposal = await dbGet<Proposal>(`shared_proposals/${id}`);
     if (!proposal) return res.status(404).json({ message: 'Proposal not found' });
-    res.json({ proposal });
+    // Share only the client-facing document. Keep account IDs and internal metadata private.
+    const { title, status, version, executiveSummary, scope, timeline, deliverables,
+      pricing, maintenancePlan, whyChooseUs, caseStudies, terms, signature,
+      proposalId, createdAt, updatedAt, submittedAt } = proposal;
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ proposal: { title, status, version, executiveSummary, scope, timeline,
+      deliverables, pricing, maintenancePlan, whyChooseUs, caseStudies, terms,
+      signature, proposalId, createdAt, updatedAt, submittedAt } });
   } catch (error) {
     res.status(500).json({ message: (error as Error).message || 'Unable to load proposal' });
   }
@@ -88,14 +95,18 @@ proposalRouter.put('/:id', async (req: AuthRequest, res) => {
     const updated: Proposal = {
       ...existing,
       ...req.body,
+      metadata: { ...existing.metadata, ...req.body.metadata, userId: req.userId },
       proposalId:  existing.proposalId,   // never overwrite ID
       updatedAt:   new Date().toISOString(),
     };
     await dbSet(paths.proposal(req.userId!, id), updated);
     // Keep shared_proposals in sync if this proposal has been shared
-    dbGet<Proposal>(`shared_proposals/${id}`).then((existing) => {
-      if (existing) dbSet(`shared_proposals/${id}`, updated).catch(() => {});
-    }).catch(() => {});
+    try {
+      const sharedPath = `shared_proposals/${id}`;
+      if (await dbGet<Proposal>(sharedPath)) await dbSet(sharedPath, updated);
+    } catch {
+      return res.status(502).json({ message: 'Draft saved. Shared copy could not be updated. Retry before sharing.' });
+    }
     res.json({ proposal: updated });
   } catch (error) {
     res.status(500).json({ message: (error as Error).message || 'Unable to update proposal' });

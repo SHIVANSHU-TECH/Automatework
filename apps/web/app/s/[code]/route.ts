@@ -9,9 +9,9 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://automatework-tmfr.o
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: { code: string } },
+  { params }: { params: Promise<{ code: string }> },
 ) {
-  const { code } = params;
+  const { code } = await params;
   const password = request.nextUrl.searchParams.get('p');
 
   const apiUrl = `${API_BASE}/s/${encodeURIComponent(code)}${password ? `?p=${encodeURIComponent(password)}` : ''}`;

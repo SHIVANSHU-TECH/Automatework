@@ -20,7 +20,7 @@ export const toUserMessage = (raw?: string, fallback = FRIENDLY): string => {
   return raw;
 };
 
-export const fetchJson = async <T>(path: string, options?: RequestInit): Promise<T> => {
+export const fetchJson = async <T>(path: string, options?: RequestInit, redirectOnExpiry = true): Promise<T> => {
   const token = getToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -37,7 +37,7 @@ export const fetchJson = async <T>(path: string, options?: RequestInit): Promise
 
   if (response.status === 401) {
     clearToken();
-    if (typeof window !== 'undefined') window.location.href = '/login';
+    if (redirectOnExpiry && typeof window !== 'undefined') window.location.href = '/login';
     throw new Error('Session expired. Please log in again.');
   }
 

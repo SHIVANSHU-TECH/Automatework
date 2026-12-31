@@ -20,7 +20,7 @@ interface UserStats {
 const features = [
   {
     title: 'Website Analyzer',
-    description: 'Deep crawl any website — performance scores, Core Web Vitals, SEO audit, security headers, domain info, and traffic rank in one click.',
+    description: 'Review page structure, metadata and technical issues before scoping the work.',
     href: '/website-analyzer',
     color: 'from-blue-500/10 to-blue-500/5 border-blue-500/20',
     iconColor: 'bg-blue-500/20 text-blue-400',
@@ -191,14 +191,14 @@ function GuestHero() {
           <span className="text-blue-400">a winning proposal</span>
         </h1>
         <p className="text-lg text-slate-300 max-w-xl mb-10 leading-relaxed">
-          Crawl a prospect&apos;s site, capture every insight automatically — performance, SEO, security, domain intelligence — and deliver a polished proposal in minutes, not days.
+          Review a client site, scope the fixes and price your proposal with a target gross margin.
         </p>
         <div className="flex flex-wrap gap-3 mb-14">
           <Link href="/login" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg hover:bg-blue-500 transition-colors">
-            Get Started Free
+            Sign in
           </Link>
-          <Link href="/website-analyzer" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-colors">
-            Try the Analyzer
+          <Link href="/pilot.html" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-colors">
+            Explore the agency pilot →
           </Link>
         </div>
 
@@ -282,7 +282,7 @@ function CtaSection({ authed }: { authed: boolean }) {
         <p className="text-blue-100 text-sm mb-8 max-w-xl mx-auto leading-relaxed">
           {authed
             ? 'Pick up a website audit, review your pending proposals, or find new leads — your workspace is ready.'
-            : 'No credit card required. Create a free account and run your first full website audit in under 60 seconds.'}
+            : 'Start with a client website or build a proposal from your own scope and costs.'}
         </p>
         {authed ? (
           <div className="flex flex-wrap gap-3 justify-center">

@@ -32,6 +32,17 @@ export default function ProposalsPage() {
   const [clientId, setClientId] = useState('');
   const [creating, setCreating] = useState(false);
 
+  const [estimate, setEstimate] = useState(false);
+  const [hours, setHours] = useState('');
+  const [rate, setRate] = useState('');
+  const [expenses, setExpenses] = useState('0');
+  const [margin, setMargin] = useState('30');
+  const cost = Number(hours) * Number(rate) + Number(expenses);
+  const quote = Math.ceil(cost / (1 - Number(margin) / 100));
+  const valid = !!margin && !!expenses && Number(hours) > 0 && Number(rate) > 0 &&
+    Number(expenses) >= 0 && Number(margin) >= 0 && Number(margin) <= 95 &&
+    Number.isSafeInteger(quote) && quote > 0;
+  const money = (n: number) => n.toLocaleString('en-IN', {style:'currency',currency:'INR'});
   const loadProposals = async () => {
     try {
       setLoadError(null);
@@ -45,7 +56,7 @@ export default function ProposalsPage() {
   useEffect(() => { loadProposals(); }, []);
 
   const handleCreate = async () => {
-    if (!title.trim()) return;
+    if (!title.trim() || creating || (estimate && !valid)) return;
     setCreating(true);
     setMessage(null);
     try {
@@ -58,12 +69,12 @@ export default function ProposalsPage() {
           submittedAt: null,
           version: 1,
           executiveSummary: '', scope: '', timeline: '', deliverables: '',
-          pricing: '', maintenancePlan: '', whyChooseUs: '',
+          pricing: estimate ? 'Project fee: ' + money(quote) + ' before taxes.' : '', maintenancePlan: '', whyChooseUs: '',
           caseStudies: '', terms: '', signature: '', metadata: {},
         }),
       });
       setMessage({ text: 'Proposal created.', type: 'success' });
-      setTitle(''); setClientId('');
+      setTitle(''); setClientId(''); setHours(''); setRate(''); setExpenses('0');
       await loadProposals();
       // Navigate to the new proposal
       window.location.href = `/proposals/${res.proposal.proposalId}`;
@@ -106,7 +117,7 @@ export default function ProposalsPage() {
 
         {/* Quick create */}
         <div className="card space-y-4">
-          <h2 className="text-sm font-semibold text-slate-800">Quick Create Blank Proposal</h2>
+          <h2 className="text-sm font-semibold text-slate-800">Create a proposal</h2>
           <p className="text-xs text-slate-400">Or use the Website Analyzer to auto-populate proposal content from a crawled site.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
@@ -118,8 +129,17 @@ export default function ProposalsPage() {
               <input className="input-base" value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="Paste from CRM" />
             </label>
           </div>
-          <button onClick={handleCreate} disabled={creating || !title.trim()} className="btn-primary">
-            {creating ? 'Creating…' : '+ Create Blank Proposal'}
+          <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={estimate} onChange={e => setEstimate(e.target.checked)} />Calculate a project fee from delivery costs</label>
+          {estimate && <div className="rounded-xl bg-slate-50 p-4 space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {([['Work hours',hours,setHours],['Internal cost per hour (₹)',rate,setRate],['Other costs (₹)',expenses,setExpenses],['Target gross margin (%)',margin,setMargin]] as const).map(([label,value,set]) =>
+                <label key={label} className="text-xs font-semibold">{label}<input className="input-base mt-1" type="number" min="0" step="any" value={value} onChange={e => set(e.target.value)} /></label>)}
+            </div>
+            <p role="status" className="text-sm font-semibold">{valid ? 'Suggested fee ' + money(quote) + ' · Estimated gross profit ' + money(quote - cost) : 'Enter positive hours and cost, and a margin between 0 and 95%.'}</p>
+            <p className="text-xs text-slate-600">Only the project fee goes into the proposal. Include hosting, API and subcontractor costs in other costs.</p>
+          </div>}
+          <button onClick={handleCreate} disabled={creating || !title.trim() || (estimate && !valid)} className="btn-primary">
+            {creating ? 'Creating…' : 'Create proposal'}
           </button>
           {message && (
             <p className={`text-sm font-medium ${message.type === 'success' ? 'text-green-700' : 'text-red-600'}`}>
